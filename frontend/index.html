@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#183B59">
+  <title>ALERTA MESH — Puesto de Mando C2</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23183B59'/%3E%3Cpath d='M12 46L29 16c1.5-2.6 4.5-2.6 6 0l17 30' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M14 48Q32 28 50 48' fill='none' stroke='%2348B0D9' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='48' r='4.5' fill='%2348B0D9'/%3E%3Ccircle cx='32' cy='34' r='4.5' fill='%23FFFFFF' stroke='%2348B0D9' stroke-width='2.5'/%3E%3Ccircle cx='50' cy='48' r='4.5' fill='%2348B0D9'/%3E%3C/svg%3E">
+  <link rel="alternate icon" href="/static/images/logo.jpeg?v=2026120203">
+  <link rel="stylesheet" href="/static/vendor/leaflet.css">
+  <link rel="stylesheet" href="/static/css/main.css?v=2026120203">
+  <script>
+    /* Inicialización de tema sin parpadeos (Light por defecto) */
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('alertamesh_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body data-tab="map">
+
+  <!-- ===== Sprite de iconos SVG (inline, sin dependencias externas) ===== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+      <symbol id="i-base" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></symbol>
+      <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+      <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+      <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="m17 9 5 6M22 9l-5 6"/></symbol>
+      <symbol id="i-siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M5 18h14v3H5zM12 3v2M4.5 6.5 6 8M19.5 6.5 18 8M2 12h2M20 12h2"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-11 11M22 2l-7 20-4-9-9-4z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="1"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+      <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- CONTENEDOR PRINCIPAL RESPONSIVO -->
+  <div class="app-container">
+
+    <!-- ===== SIDEBAR DE NAVEGACIÓN (Desktop y Mobile Drawer) ===== -->
+    <aside class="sidebar" id="sidebar" aria-label="Menú principal de navegación táctica">
+      <div class="sidebar__head">
+        <div class="brand">
+          <span class="brand__logo">
+            <img src="/static/images/logo.jpeg?v=2026120203" alt="Logo oficial Alerta Mesh" width="64" height="48" decoding="async"
+                 onerror="this.hidden=true;this.nextElementSibling.removeAttribute('hidden')">
+            <svg class="brand__fallback" hidden viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M10 46L29 14c1.5-2.5 4.5-2.5 6 0l19 32" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 48Q32 28 52 48" fill="none" stroke="#48B0D9" stroke-width="4.2" stroke-linecap="round"/>
+              <circle cx="12" cy="48" r="4.5" fill="#48B0D9"/>
+              <circle cx="32" cy="34" r="4.5" fill="#FFFFFF" stroke="#48B0D9" stroke-width="2.5"/>
+              <circle cx="52" cy="48" r="4.5" fill="#48B0D9"/>
+            </svg>
+          </span>
+          <div class="brand__text">
+            <div class="brand__title">ALERTA MESH</div>
+            <div class="brand__sub">UNIVERSIDAD AUTÓNOMA DE CHILE</div>
+          </div>
+        </div>
+        <button class="sidebar__close" id="sidebar-close" type="button" aria-label="Cerrar menú">
+          <svg class="ico"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <!-- Estado Operativo C2 -->
+      <div class="sidebar__status-box">
+        <div class="sidebar__status-top">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="sidebar__status-heading">PUESTO DE MANDO C2</span>
+        </div>
+        <div class="sidebar__status-desc mono">NODO MADRE · MODO DEMO LORA 915 MHz</div>
+      </div>
+
+      <!-- Navegación por Módulos -->
+      <nav class="sidebar__nav" aria-label="Vistas del sistema">
+        <div class="sidebar__nav-title">MÓDULOS DE CONTROL</div>
+        <button type="button" class="sidebar__link is-active" data-tab="map">
+          <svg class="ico"><use href="#i-map"/></svg>
+          <span>Mapa Táctico C2</span>
+          <span class="sidebar__pill sidebar__pill--live">VIVO</span>
+        </button>
+        <button type="button" class="sidebar__link" data-tab="fleet">
+          <svg class="ico"><use href="#i-users"/></svg>
+          <span>Monitor de Flota</span>
+          <span class="sidebar__pill mono"><b data-metric="online">6</b>/<b data-metric="total">6</b></span>
+        </button>
+        <button type="button" class="sidebar__link" data-tab="chat">
+          <svg class="ico"><use href="#i-message"/></svg>
+          <span>Chat Táctico</span>
+        </button>
+        <button type="button" class="sidebar__link" data-tab="console">
+          <svg class="ico"><use href="#i-radio"/></svg>
+          <span>Consola de Radio (RF Live)</span>
+          <span class="sidebar__dot sidebar__dot--active"></span>
+        </button>
+        <button type="button" class="sidebar__link" data-tab="base">
+          <svg class="ico"><use href="#i-base"/></svg>
+          <span>Estado de Base</span>
+        </button>
+      </nav>
+
+      <!-- Footer del Sidebar: Perfil de Operador -->
+      <div class="sidebar__footer">
+        <div class="operator-profile">
+          <div class="operator-avatar">C2</div>
+          <div class="operator-info">
+            <div class="operator-name">Operador Despacho</div>
+            <div class="operator-role mono">SESIÓN ACTIVA · TALCA</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Overlay oscuro al abrir el sidebar en móvil/tablet -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- ===== CONTENIDO PRINCIPAL ===== -->
+    <div class="main-content">
+
+      <!-- 1. BARRA SUPERIOR C2 -->
+      <header class="topbar">
+        <div class="topbar__left">
+          <button class="hamburger-btn" id="btn-hamburger" type="button" aria-label="Abrir menú de navegación">
+            <svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg>
+          </button>
+          <div class="topbar__brand">
+            <span class="topbar__mark" aria-hidden="true">
+              <svg class="brand-mark-svg" viewBox="0 0 64 64" width="34" height="34">
+                <rect width="64" height="64" rx="12" fill="var(--sidebar-bg)"/>
+                <path d="M12 46L29 16c1.5-2.6 4.5-2.6 6 0l17 30" fill="none" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M14 48Q32 28 50 48" fill="none" stroke="#48B0D9" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="14" cy="48" r="4.2" fill="#48B0D9"/>
+                <circle cx="32" cy="34" r="4.2" fill="#FFFFFF" stroke="#48B0D9" stroke-width="2.4"/>
+                <circle cx="50" cy="48" r="4.2" fill="#48B0D9"/>
+              </svg>
+            </span>
+            <div class="topbar__brand-text">
+              <div class="topbar__brand-line">
+                <span class="brand__title-compact">ALERTA MESH</span>
+                <span class="badge badge--blue">C2</span>
+              </div>
+              <span class="topbar__brand-sub">PUESTO DE MANDO · U. AUTÓNOMA</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar__center">
+          <!-- Estado de la radio LoRa -->
+          <div class="radio-chip" aria-label="Estado de la radio LoRa">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span class="radio-chip__state">BASE ACTIVA</span>
+            <span class="radio-chip__sep"></span>
+            <span class="mono radio-chip__freq">915 MHz</span>
+            <span class="radio-chip__sep radio-ch"></span>
+            <span class="mono radio-ch">CH 0</span>
+            <span class="radio-chip__sep"></span>
+            <span class="mono radio-hw">SIMULADOR MESH</span>
+            <span class="radio-chip__sep radio-aes"></span>
+            <span class="mono radio-aes"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-lock"/></svg> AES-256</span>
+          </div>
+        </div>
+
+        <div class="topbar__right">
+          <!-- Indicador y disparador de Demo Interactiva -->
+          <div class="demo-ctl" aria-label="Controles de demostración">
+            <span class="badge badge--demo" title="Simulador de Red LoRa Mesh en memoria">MODO DEMO</span>
+            <button class="btn btn--demo" type="button" id="btn-sim-alert" data-action="simulate-alert" title="Inyectar alerta SOS simulada desde un nodo móvil">
+              <svg class="ico ico--sm" aria-hidden="true"><use href="#i-alert"/></svg>
+              <span>Simular Alerta Entrante</span>
+            </button>
+          </div>
+
+          <div class="topbar__utils">
+            <!-- Reloj militar dual -->
+            <div class="clocks" aria-label="Reloj local y UTC">
+              <div class="clock"><span class="clock__label">LOCAL</span><span class="clock__time mono" data-clock="local">00:00:00</span></div>
+              <div class="clock"><span class="clock__label">UTC</span><span class="clock__time mono" data-clock="utc">00:00:00</span></div>
+            </div>
+
+            <!-- Controles de Audio -->
+            <div class="audio-ctl">
+              <button class="icon-btn" type="button" data-action="toggle-mute" aria-pressed="false" aria-label="Silenciar audio" title="Audio activo">
+                <svg class="ico" aria-hidden="true"><use href="#i-volume"/></svg>
+              </button>
+              <button class="icon-btn icon-btn--warn" type="button" data-action="test-siren" aria-label="Probar sirena" title="Probar sirena">
+                <svg class="ico" aria-hidden="true"><use href="#i-siren"/></svg>
+              </button>
+            </div>
+
+            <!-- Selector de Modo Claro / Modo Oscuro -->
+            <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Alternar modo claro y oscuro" title="Cambiar tema">
+              <svg class="ico ico--theme-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+              <svg class="ico ico--theme-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. BANNER DE ALERTA SOS -->
+      <div class="sos" id="sos" role="alert" aria-live="assertive" style="display: none;">
+        <div class="sos__stripe" aria-hidden="true"></div>
+        <div class="sos__icon" aria-hidden="true"><svg class="ico ico--lg"><use href="#i-siren"/></svg></div>
+        <div class="sos__body">
+          <div class="sos__title">ALERTA SOS ACTIVA <span class="sos__time mono" id="sos-time">--:--:--</span></div>
+          <div class="sos__msg">
+            <strong id="sos-call">--</strong>
+            <span class="mono" id="sos-id">--</span>
+            <span class="mono sos__coords" id="sos-coords">--</span>
+            <span class="sos__text" id="sos-text">--</span>
+          </div>
+        </div>
+        <div class="sos__actions">
+          <button class="btn btn--white" type="button" id="sos-btn-map" data-action="sos-view-map"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> Ver en Mapa</button>
+          <button class="btn btn--onred" type="button" id="sos-btn-ack" data-action="sos-ack"><svg class="ico" aria-hidden="true"><use href="#i-volume-off"/></svg> Reconocer / Descartar SOS</button>
+        </div>
+      </div>
+
+      <!-- 3. TARJETAS DE DATOS (KPIS) DINÁMICAS (4 columnas tácticas) -->
+      <section class="kpis-section" aria-label="Indicadores críticos de emergencia">
+        <div class="kpi-grid">
+          <!-- KPI 1: Unidades en Línea -->
+          <div class="kpi-card" data-kpi="online">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Unidades en Línea</span>
+              <div class="kpi-card__icon kpi-card__icon--blue"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></div>
+            </div>
+            <div class="kpi-card__body">
+              <div class="kpi-card__val mono">
+                <span class="kpi-number" data-metric="online">6</span>
+                <span class="kpi-denom">/ <b data-metric="total">6</b></span>
+              </div>
+              <div class="kpi-card__status">
+                <span class="badge-dot badge-dot--online"></span>
+                <span id="kpi-online-desc">Sincronizando con nodos de la malla...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 2: Alertas SOS Activas -->
+          <div class="kpi-card" data-kpi="sos" id="kpi-sos-card">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Alertas SOS Activas</span>
+              <div class="kpi-card__icon kpi-card__icon--sos"><svg class="ico" aria-hidden="true"><use href="#i-siren"/></svg></div>
+            </div>
+            <div class="kpi-card__body">
+              <div class="kpi-card__val mono">
+                <span class="kpi-number kpi-number--sos" data-metric="sos">0</span>
+                <span class="kpi-denom" id="kpi-sos-denom">Sin Incidentes</span>
+              </div>
+              <div class="kpi-card__status" id="kpi-sos-status">
+                <span class="badge-dot badge-dot--online" id="kpi-sos-dot"></span>
+                <span id="kpi-sos-desc">Red protegida · Sin alertas activas</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 3: Energía Base Madre -->
+          <div class="kpi-card" data-kpi="base-power">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Energía Base Madre</span>
+              <div class="kpi-card__icon kpi-card__icon--cyan"><svg class="ico" aria-hidden="true"><use href="#i-activity"/></svg></div>
+            </div>
+            <div class="kpi-card__body">
+              <div class="kpi-card__val mono">
+                <span class="kpi-number" id="kpi-base-batt">100%</span>
+                <span class="kpi-denom" id="kpi-base-volt">5.02V</span>
+              </div>
+              <div class="kpi-card__status">
+                <span class="badge-dot badge-dot--online"></span>
+                <span id="kpi-base-desc">Alimentación Externa OK · I01 Base Central</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 4: Calidad de Enlace RF -->
+          <div class="kpi-card" data-kpi="rf-quality">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Calidad de Enlace RF</span>
+              <div class="kpi-card__icon kpi-card__icon--mid"><svg class="ico" aria-hidden="true"><use href="#i-wifi"/></svg></div>
+            </div>
+            <div class="kpi-card__body">
+              <div class="kpi-card__val mono">
+                <span class="kpi-number" id="kpi-rf-snr">+6.5 dB</span>
+                <span class="kpi-denom" id="kpi-rf-quality">SNR</span>
+              </div>
+              <div class="kpi-card__status">
+                <span class="badge-dot badge-dot--online" id="kpi-rf-dot"></span>
+                <span id="kpi-rf-desc">Enlace Óptimo · NB (-78 dBm)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. ÁREA DE TRABAJO (PANELES) ===== -->
+      <main class="workspace">
+
+        <!-- ===== PANEL MAPA TÁCTICO CON HUD ===== -->
+        <section class="panel panel--map" id="panel-map" aria-label="Mapa táctico">
+          <div class="map-wrap" id="map-wrap">
+            <span class="corner corner--tl"></span><span class="corner corner--tr"></span>
+            <span class="corner corner--bl"></span><span class="corner corner--br"></span>
+
+            <!-- Contenedor Leaflet y simulador offline táctico -->
+            <div id="map" class="map map--tactical">
+              <div class="map-mock" id="map-mock" aria-hidden="false">
+                <svg class="map-mock__terrain" viewBox="0 0 1000 640" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="m-peak" d="M600 330C600 270 660 240 720 250C790 262 830 320 800 380C770 440 690 450 640 420C610 400 600 370 600 330Z"/>
+                  <path class="m-contour" d="M60 520C140 430 120 330 230 300C340 270 380 190 500 170C620 150 700 90 820 110C900 125 950 170 960 230"/>
+                  <path class="m-contour" d="M20 600C120 520 190 470 260 440C350 400 420 330 520 300C640 265 720 210 840 220C920 228 960 290 985 340"/>
+                  <path class="m-contour" d="M0 250C80 230 130 170 210 160C300 148 330 90 420 70C500 52 560 70 620 40"/>
+                  <path class="m-contour" d="M300 640C330 560 420 540 470 500C540 445 560 420 600 440"/>
+                  <path class="m-contour" d="M600 330C600 270 660 240 720 250C790 262 830 320 800 380C770 440 690 450 640 420C610 400 600 370 600 330Z"/>
+                  <path class="m-contour" d="M640 340C640 305 680 290 715 298C755 307 775 345 755 378C735 410 685 415 660 395C645 382 640 362 640 340Z"/>
+                  <path class="m-contour" d="M678 345C678 330 700 325 715 335C730 346 722 368 705 372C690 375 678 362 678 345Z"/>
+                  <path class="m-water" d="M120 0C150 90 110 150 190 230C260 300 330 330 360 420C385 495 440 540 430 640"/>
+                  <path class="m-road" d="M0 400C150 380 260 420 380 380C520 335 640 470 760 440C860 415 930 470 1000 450"/>
+                  <path class="m-road m-road--minor" d="M500 0C510 120 480 200 520 300C545 360 540 480 560 640"/>
+                </svg>
+                <svg class="map-mock__trails" id="trails" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+                <div class="map-mock__markers" id="markers"></div>
+                <div class="map-vignette" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <!-- Retícula que sigue al puntero -->
+            <div class="reticle" id="reticle" aria-hidden="true"><span class="reticle__h"></span><span class="reticle__v"></span></div>
+
+            <!-- HUD: Coordenadas en vivo -->
+            <div class="hud hud-coords" aria-label="Coordenadas de la retícula">
+              <div class="hud__label"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-crosshair"/></svg> RETÍCULA</div>
+              <div class="hud-coords__row mono"><span>LAT</span><b id="ret-lat">-00.00000</b></div>
+              <div class="hud-coords__row mono"><span>LON</span><b id="ret-lon">-00.00000</b></div>
+            </div>
+
+            <!-- HUD: Selector de capas -->
+            <div class="hud hud-layers" role="radiogroup" aria-label="Capa de mapa">
+              <span class="hud-layers__icon" aria-hidden="true"><svg class="ico"><use href="#i-layers"/></svg></span>
+              <button type="button" role="radio" aria-checked="true" class="seg is-active" data-layer="tactical"><span class="hide-sm">Táctico </span>Nocturno</button>
+              <button type="button" role="radio" aria-checked="false" class="seg" data-layer="sat">Satelital</button>
+              <button type="button" role="radio" aria-checked="false" class="seg" data-layer="streets">Calles</button>
+            </div>
+
+            <!-- HUD: Escala y Leyenda -->
+            <div class="hud hud-scale">
+              <div class="hud-scale__row">
+                <svg class="north" viewBox="0 0 24 24" aria-label="Norte"><path d="M12 3 7 20l5-4 5 4z" fill="currentColor" opacity=".85"/></svg>
+                <div class="scale"><i></i><span class="mono">500 m</span></div>
+              </div>
+              <ul class="legend">
+                <li><i class="lg lg--base"></i>Base</li>
+                <li><i class="lg lg--online"></i>Online</li>
+                <li><i class="lg lg--idle"></i>Inactivo</li>
+                <li><i class="lg lg--sos"></i>SOS</li>
+              </ul>
+            </div>
+
+            <!-- HUD: Acciones tácticas -->
+            <div class="hud-actions">
+              <button class="btn btn--hud" type="button" data-action="center-mesh"><svg class="ico" aria-hidden="true"><use href="#i-crosshair"/></svg> <span>Centrar Malla</span></button>
+              <button class="btn btn--hud" type="button" data-action="toggle-trails" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg> <span>Rastros GPS</span></button>
+            </div>
+
+            <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+          </div>
+        </section>
+
+        <!-- ===== MONITOR DE FLOTA ===== -->
+        <aside class="panel panel--fleet" id="panel-fleet" aria-label="Monitor de flota">
+          <header class="panel__head">
+            <h2 class="panel__title"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg> Monitor de flota</h2>
+            <span class="count mono" id="fleet-count">0/0</span>
+          </header>
+          <div class="fleet__tools">
+            <label class="search">
+              <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="fleet-search" type="search" placeholder="Buscar indicativo, nombre o ID…" autocomplete="off" spellcheck="false" aria-label="Buscar rescatista">
+            </label>
+            <div class="chips" role="group" aria-label="Filtrar por estado">
+              <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">Todos <b class="mono" data-chip="all">0</b></button>
+              <button type="button" class="chip" data-filter="online" aria-pressed="false">Online <b class="mono" data-chip="online">0</b></button>
+              <button type="button" class="chip" data-filter="idle" aria-pressed="false">Inactivo <b class="mono" data-chip="idle">0</b></button>
+              <button type="button" class="chip chip--sos" data-filter="sos" aria-pressed="false">SOS <b class="mono" data-chip="sos">0</b></button>
+            </div>
+          </div>
+          <div class="fleet__list" id="fleet-list" role="list"></div>
+        </aside>
+
+        <!-- ===== CHAT TÁCTICO ===== -->
+        <section class="panel panel--chat" id="panel-chat" aria-label="Chat táctico y comunicaciones">
+          <header class="panel__head">
+            <h2 class="panel__title"><svg class="ico" aria-hidden="true"><use href="#i-message"/></svg> Chat Táctico</h2>
+            <div class="chat-head__actions">
+              <span class="tx-state mono"><i class="live-dot live-dot--sm" aria-hidden="true"></i>ENLACE ACTIVO</span>
+              <button type="button" class="btn btn--hud btn--clear-chat" id="btn-clear-chat" title="Limpiar historial de mensajes">
+                <svg class="ico ico--sm" aria-hidden="true"><use href="#i-trash"/></svg>
+                <span>Limpiar</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="radio__to">
+            <label class="field-label" for="radio-target">Destinatario</label>
+            <div class="select">
+              <select id="radio-target"></select>
+            </div>
+          </div>
+
+          <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Historial de mensajes"></div>
+
+          <div class="quick" role="group" aria-label="Reportes tácticos rápidos">
+            <button type="button" class="quick__btn" data-template="SITREP — Solicito reporte de situación: posición, estado del equipo y novedades."><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg><span>SITREP</span></button>
+            <button type="button" class="quick__btn" data-template="BASE OK — Base operativa, malla estable. Mantener enlace."><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Base OK</span></button>
+            <button type="button" class="quick__btn" data-template="RETORNO BASE — Todos los equipos retornen al puesto de mando por ruta segura."><svg class="ico" aria-hidden="true"><use href="#i-return"/></svg><span>Retorno Base</span></button>
+            <button type="button" class="quick__btn quick__btn--sos" data-template="ALERTA SOS — Base solicita auxilio inmediato. Confirmar posición y estado."><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><span>Alerta SOS</span></button>
+          </div>
+
+          <form class="composer" id="composer" autocomplete="off">
+            <label class="sr-only" for="radio-input">Mensaje</label>
+            <textarea id="radio-input" rows="2" maxlength="200" placeholder="Escriba un mensaje de texto LoRa…"></textarea>
+            <div class="composer__foot">
+              <span class="counter mono" id="char-count">0/200</span>
+              <button class="btn btn--primary" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg> Transmitir</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== CONSOLA DE RADIO RF EN VIVO ===== -->
+        <section class="panel panel--console" id="panel-console" aria-label="Consola de radio y paquetes RF en tiempo real">
+          <header class="panel__head">
+            <h2 class="panel__title"><svg class="ico" aria-hidden="true"><use href="#i-radio"/></svg> Consola de Radio (RF Live)</h2>
+            <div class="rf-stats-strip mono">
+              <span>RX: <b id="rf-rx-count">0</b></span>
+              <span class="rf-sep">·</span>
+              <span>TX: <b id="rf-tx-count">0</b></span>
+              <span class="rf-sep">·</span>
+              <span>SNR: <b id="rf-last-snr">-- dB</b></span>
+              <span class="rf-sep">·</span>
+              <span>RSSI: <b id="rf-last-rssi">-- dBm</b></span>
+            </div>
+          </header>
+
+          <div class="rf-toolbar">
+            <div class="rf-toolbar__left">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span class="mono rf-status-text">TRÁFICO DE ANTENA LORA EN TIEMPO REAL · 915 MHz CH0</span>
+            </div>
+            <div class="rf-toolbar__actions">
+              <button type="button" class="btn btn--hud is-active" id="btn-rf-autoscroll" aria-pressed="true">Autoscroll: ON</button>
+              <button type="button" class="btn btn--hud" id="btn-rf-clear">Limpiar</button>
+            </div>
+          </div>
+
+          <div class="rf-terminal" id="rf-terminal" role="log" aria-live="polite" aria-label="Registro de tramas de antena">
+            <div class="rf-empty mono">// Simulador LoRa Mesh activo. Escuchando paquetes en tiempo real...</div>
+          </div>
+        </section>
+
+        <!-- ===== PANEL BASE (GRID DE KPIS DE GATEWAY) ===== -->
+        <section class="panel panel--base" id="panel-base" aria-label="Estado de la base">
+          <header class="panel__head">
+            <h2 class="panel__title"><svg class="ico" aria-hidden="true"><use href="#i-base"/></svg> Estado de la base</h2>
+            <span class="badge badge--blue">NODO MADRE C2</span>
+          </header>
+          <div class="base__scroll">
+            <div class="base__section">
+              <div class="base__section-title">TELEMETRÍA GATEWAY LORA</div>
+              <div class="base-kpi-grid">
+                <div class="base-kpi-item">
+                  <span class="base-kpi-label">Batería</span>
+                  <span class="base-kpi-val mono">100%</span>
+                </div>
+                <div class="base-kpi-item">
+                  <span class="base-kpi-label">Frecuencia</span>
+                  <span class="base-kpi-val mono">915 <small>MHz</small></span>
+                </div>
+                <div class="base-kpi-item">
+                  <span class="base-kpi-label">Canal</span>
+                  <span class="base-kpi-val mono">CH 00</span>
+                </div>
+                <div class="base-kpi-item">
+                  <span class="base-kpi-label">Cifrado</span>
+                  <span class="base-kpi-val mono">AES-256</span>
+                </div>
+                <div class="base-kpi-item">
+                  <span class="base-kpi-label">Nodos en línea</span>
+                  <span class="base-kpi-val mono" data-metric="online">6</span>
+                </div>
+                <div class="base-kpi-item">
+                  <span class="base-kpi-label">Flota total</span>
+                  <span class="base-kpi-val mono" data-metric="total">6</span>
+                </div>
+                <div class="base-kpi-item">
+                  <span class="base-kpi-label">Alertas SOS</span>
+                  <span class="base-kpi-val base-kpi-val--sos mono" data-metric="sos">0</span>
+                </div>
+                <div class="base-kpi-item">
+                  <span class="base-kpi-label">Estado Gateway</span>
+                  <span class="base-kpi-val"><span class="status-led status-led--online"></span> Activo</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="base__section">
+              <div class="base__section-title">RELOJ DE MISIÓN</div>
+              <div class="base__clocks">
+                <div class="clock clock--lg">
+                  <span class="base-kpi-label">LOCAL</span>
+                  <span class="clock__time mono" data-clock="local">00:00:00</span>
+                </div>
+                <div class="clock clock--lg">
+                  <span class="base-kpi-label">UTC</span>
+                  <span class="clock__time mono" data-clock="utc">00:00:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="base__section">
+              <div class="base__section-title">AUDIO Y SIRENA C2</div>
+              <div class="base__audio">
+                <button class="btn" type="button" data-action="toggle-mute" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-volume"/></svg> <span data-mute-label>Audio activo</span></button>
+                <button class="btn btn--danger" type="button" data-action="test-siren"><svg class="ico" aria-hidden="true"><use href="#i-siren"/></svg> Probar sirena</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ===== 5. NAVEGACIÓN INFERIOR (Móvil y Tablet) ===== -->
+      <nav class="tabbar" aria-label="Navegación principal táctil">
+        <button type="button" class="tab is-active" data-tab="map" aria-current="page"><svg class="ico ico--tab" aria-hidden="true"><use href="#i-map"/></svg><span>Mapa</span></button>
+        <button type="button" class="tab" data-tab="fleet"><svg class="ico ico--tab" aria-hidden="true"><use href="#i-users"/></svg><span>Flota</span></button>
+        <button type="button" class="tab" data-tab="chat"><svg class="ico ico--tab" aria-hidden="true"><use href="#i-message"/></svg><span>Chat</span></button>
+        <button type="button" class="tab" data-tab="console"><svg class="ico ico--tab" aria-hidden="true"><use href="#i-radio"/></svg><span>Radio</span></button>
+        <button type="button" class="tab" data-tab="base"><svg class="ico ico--tab" aria-hidden="true"><use href="#i-base"/></svg><span>Base</span></button>
+      </nav>
+
+    </div>
+  </div>
+
+  <script src="/static/vendor/leaflet.js"></script>
+  <script type="module" src="/static/js/main.js?v=2026120203"></script>
+</body>
+</html>

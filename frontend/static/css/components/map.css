@@ -1,0 +1,334 @@
+/* ==========================================================================
+   COMPONENTE: MAPA TÁCTICO C2, CONTROLES HUD Y LEAFLET
+   ========================================================================== */
+
+.panel--map {
+  position: relative;
+}
+.map-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #E5E9EE;
+}
+[data-theme="dark"] .map-wrap {
+  background: var(--canvas-bg);
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+}
+
+.map-mock {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.map-mock__terrain {
+  width: 100%;
+  height: 100%;
+}
+.m-peak { fill: rgba(24, 59, 89, 0.05); }
+.m-contour { fill: none; stroke: rgba(24, 59, 89, 0.12); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.m-water { fill: none; stroke: var(--cyan-metric); stroke-width: 4; stroke-opacity: 0.5; }
+.m-road { fill: none; stroke: var(--primary-blue); stroke-width: 2.2; stroke-opacity: 0.45; }
+.m-road--minor { stroke-width: 1.4; stroke-dasharray: 6 3; stroke-opacity: 0.35; }
+
+[data-theme="dark"] .m-peak { fill: rgba(72, 176, 217, 0.08); }
+[data-theme="dark"] .m-contour { stroke: rgba(72, 176, 217, 0.18); }
+
+.map-mock__trails {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.map-mock__trails path {
+  fill: none;
+  stroke: var(--cyan-metric);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.map.trails-on .map-mock__trails path { opacity: 0.8; }
+.map-mock__trails path.is-sos {
+  stroke: var(--sos-red);
+  opacity: 1;
+}
+
+.map-mock__markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Marcadores tácticos */
+.mk {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+}
+.mk__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--online-green);
+  border: 2px solid #FFFFFF;
+}
+.mk__pulse {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--online-green);
+  opacity: 0.3;
+  animation: ping 2s infinite cubic-bezier(0, 0, 0.2, 1);
+}
+.mk__badge {
+  margin-top: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--dark-blue);
+  white-space: nowrap;
+}
+.mk--sos .mk__dot, .mk--sos .mk__pulse { background: var(--sos-red); }
+.mk--sos .mk__badge {
+  background: var(--sos-red);
+  animation: blink 0.8s steps(2) infinite;
+}
+.mk--idle .mk__dot, .mk--idle .mk__pulse { background: var(--idle-amber); }
+.mk--base .mk__hex {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--dark-blue);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mk.is-selected .mk__dot {
+  transform: scale(1.3);
+  outline: 3px solid var(--primary-blue);
+}
+
+/* Retícula de Coordenadas */
+.reticle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 12;
+}
+.reticle.is-on { opacity: 1; }
+.reticle__h {
+  position: absolute;
+  left: 0; right: 0;
+  top: var(--ry, 50%);
+  height: 1px;
+  background: rgba(31, 116, 191, 0.4);
+}
+.reticle__v {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: var(--rx, 50%);
+  width: 1px;
+  background: rgba(31, 116, 191, 0.4);
+}
+
+/* HUD Overlay Controls */
+.hud {
+  position: absolute;
+  z-index: 15;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+.hud-coords {
+  top: 12px;
+  left: 12px;
+  font-size: 11px;
+}
+.hud__label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.hud-coords__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-main);
+}
+
+.hud-layers {
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+}
+.hud-layers .seg {
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  transition: all 0.15s ease;
+}
+.hud-layers .seg:hover { color: var(--text-main); }
+.hud-layers .seg.is-active {
+  background: var(--primary-blue);
+  color: #FFFFFF;
+}
+
+.hud-scale {
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+}
+.hud-scale__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scale {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.scale i {
+  width: 40px;
+  height: 2px;
+  background: var(--text-muted);
+}
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.legend .lg {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.legend .lg--base { background: var(--dark-blue); }
+.legend .lg--online { background: var(--online-green); }
+.legend .lg--idle { background: var(--idle-amber); }
+.legend .lg--sos { background: var(--sos-red); }
+
+.hud-actions {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 15;
+  display: flex;
+  gap: 8px;
+}
+
+/* Toast Notificaciones */
+.toast {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--dark-blue);
+  color: #FFFFFF;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 30;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  animation: toastin 0.2s ease-out;
+}
+
+/* --------------------------------------------------------------------------
+   INTEGRACIÓN LEAFLET
+   -------------------------------------------------------------------------- */
+.leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+  background: var(--canvas-bg) !important;
+  font-family: inherit;
+}
+[data-theme="dark"] .leaflet-tile-tactical {
+  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(90%);
+}
+.leaflet-popup-content-wrapper {
+  background: var(--card-bg) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--card-radius) !important;
+}
+.leaflet-popup-tip {
+  background: var(--card-bg) !important;
+}
+.custom-tactical-pin {
+  background: transparent;
+  border: none;
+}
+.custom-tactical-pin .mk {
+  position: absolute;
+  left: 30px;
+  top: 30px;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.custom-tactical-pin .mk__dot {
+  position: relative;
+  z-index: 2;
+}
+.custom-tactical-pin .mk__pulse {
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.mk--pin.is-sos .mk__dot,
+.mk--pin.is-sos .mk__pulse {
+  background: var(--sos-red);
+}
+.mk--pin.is-sos .mk__badge {
+  background: var(--sos-red);
+  animation: blink 0.8s steps(2) infinite;
+}
+.mk--pin.is-idle .mk__dot,
+.mk--pin.is-idle .mk__pulse {
+  background: var(--idle-amber);
+}

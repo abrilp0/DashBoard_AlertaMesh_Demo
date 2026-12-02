@@ -1,0 +1,14 @@
+/* ==========================================================================
+   ALERTA MESH C2 — ARCHIVO CSS PRINCIPAL (ES6 CSS MODULAR ARCHITECTURE)
+   ========================================================================== */
+
+/* 1. Tokens de Diseño y Paleta (Light / Dark) */
+@import url("./variables.css?v=2026120203");
+
+/* 2. Estructura Global, Flexbox/Grid y Sidebar */
+@import url("./layout.css?v=2026120203");
+
+/* 3. Componentes Específicos */
+@import url("./components/map.css?v=2026120203");
+@import url("./components/dashboard.css?v=2026120203");
+@import url("./components/chat.css?v=2026120203");

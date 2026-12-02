@@ -1,0 +1,125 @@
+/* ==========================================================================
+   ALERTA MESH C2 — VARIABLES Y SISTEMA DE DISEÑO (LIGHT / DARK)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  /* 1. Fondo Principal (Canvas) */
+  --canvas-bg: #F2F2F2;
+
+  /* 2. Tarjetas de Módulos y Superficies */
+  --card-bg: #FFFFFF;
+  --card-bg-subtle: #F8FAFC;
+  --card-border: rgba(24, 59, 89, 0.15);
+  --card-border-light: rgba(24, 59, 89, 0.1);
+  --card-radius: 8px;
+
+  /* 3. Tipografía y Textos */
+  --text-main: #183B59;
+  --text-secondary: #3D5A73;
+  --text-muted: #757575;
+
+  /* Separadores */
+  --divider: #F2F2F2;
+  --border-strong: rgba(24, 59, 89, 0.22);
+
+  /* Sidebar y Topbar */
+  --sidebar-bg: #183B59;
+  --sidebar-surface: #122F47;
+  --sidebar-hover: #1F4568;
+  --sidebar-text: #FFFFFF;
+  --sidebar-text-muted: #8EABC2;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+
+  --topbar-bg: #FFFFFF;
+  --topbar-border: rgba(24, 59, 89, 0.15);
+
+  /* Inputs, Acciones y Quick Chips */
+  --input-bg: #FFFFFF;
+  --input-border: rgba(24, 59, 89, 0.2);
+  --msg-rescuer-bg: #F8FAFC;
+  --msg-sos-bg: #FFFFFF;
+  --quick-btn-bg: #FFFFFF;
+  --quick-btn-color: #183B59;
+  --quick-btn-border: rgba(24, 59, 89, 0.2);
+  --sos-chip-bg: #FFFFFF;
+  --sos-chip-hover: rgba(211, 47, 47, 0.08);
+
+  /* Acentos e Interacción */
+  --primary-blue: #1F74BF;
+  --dark-blue: #183B59;
+  --mid-blue: #3D9DD9;
+  --cyan-metric: #48B0D9;
+
+  /* Estados de Emergencia */
+  --sos-red: #D32F2F;
+  --sos-dimmed-bg: #FFFFFF;
+  --online-green: #10B981;
+  --idle-amber: #9E9E9E;
+
+  /* Tipografía */
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+
+  --sidebar-width: 270px;
+  --topbar-h: 60px;
+  --tabbar-h: 64px;
+}
+
+/* ==========================================================================
+   MODO OSCURO (Contraste AAA sin negros puros)
+   ========================================================================== */
+[data-theme="dark"] {
+  /* Fondo Principal (Canvas) */
+  --canvas-bg: #0A1624;
+
+  /* Módulos y Sidebar */
+  --card-bg: #183B59;
+  --card-bg-subtle: #122D45;
+  --card-radius: 8px;
+
+  /* Separadores Luminosos Ultra-Finos */
+  --card-border: rgba(242, 242, 242, 0.08);
+  --card-border-light: rgba(242, 242, 242, 0.06);
+  --divider: rgba(242, 242, 242, 0.08);
+  --border-strong: rgba(242, 242, 242, 0.16);
+
+  /* Tipografía */
+  --text-main: #F2F2F2;
+  --text-secondary: rgba(242, 242, 242, 0.7);
+  --text-muted: rgba(242, 242, 242, 0.6);
+
+  /* Sidebar y Topbar */
+  --sidebar-bg: #183B59;
+  --sidebar-surface: #10263B;
+  --sidebar-hover: #1F4568;
+  --sidebar-text: #F2F2F2;
+  --sidebar-text-muted: rgba(242, 242, 242, 0.6);
+  --sidebar-border: rgba(242, 242, 242, 0.08);
+
+  --topbar-bg: #183B59;
+  --topbar-border: rgba(242, 242, 242, 0.08);
+
+  /* Controles e Inputs */
+  --input-bg: #122D45;
+  --input-border: rgba(242, 242, 242, 0.12);
+  --msg-rescuer-bg: #122D45;
+  --msg-sos-bg: #1A3045;
+  --quick-btn-bg: #122D45;
+  --quick-btn-color: #F2F2F2;
+  --quick-btn-border: rgba(242, 242, 242, 0.12);
+  --sos-chip-bg: rgba(211, 47, 47, 0.18);
+  --sos-chip-hover: rgba(211, 47, 47, 0.32);
+
+  /* Acentos e Interacción */
+  --primary-blue: #3D9DD9;
+  --dark-blue: #F2F2F2;
+  --mid-blue: #48B0D9;
+  --cyan-metric: #48B0D9;
+
+  /* Alertas */
+  --sos-red: #D32F2F;
+  --sos-dimmed-bg: rgba(211, 47, 47, 0.18);
+  --online-green: #10B981;
+  --idle-amber: #9E9E9E;
+}
